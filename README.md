@@ -125,7 +125,7 @@ Shows repeated failed administrator login attempts.
 
 Shows the sequence of suspicious authentication activity and subsequent grade modifications.
 
-![Incident Timeline](INCIDENT_TIMELINE.JPG)
+![Incident Timeline](incident-timeline.JPG)
 
 ### 9.5 Change Attribution
 
@@ -164,7 +164,7 @@ Shows the account recorded in the simulated grade-change records.
 | `GRADES.JPG` | Grade records |
 | `GRADE_AUDIT.JPG` | Grade-change evidence |
 | `suspicious-login-attempts.JPG` | Authentication evidence |
-| `INCIDENT_TIMELINE.JPG` | Incident timeline |
+| `incident-timeline.JPG` | Incident timeline |
 | `CHANGE_BY.JPG` | Recorded change attribution |
 
 ## 13. How to Run the Project
