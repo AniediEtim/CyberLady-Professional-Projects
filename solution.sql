@@ -467,36 +467,27 @@ WHERE b.score <> g.score;
 -- TIMESTAMPDIFF calculates the time difference in minutes.
 -- This checks whether the failures occurred within 10 minutes.
 
-SELECT
 
+-- SECTION 16: INVESTIGATION QUERY 2
+-- DETECT REPEATED FAILED LOGIN ATTEMPTS
+
+SELECT
     username,
     ip_address,
-
     COUNT(*) AS failed_attempts,
-
     MIN(login_time) AS first_attempt,
-
     MAX(login_time) AS last_attempt,
-
     TIMESTAMPDIFF(
-        MINUTE,
+        SECOND,
         MIN(login_time),
         MAX(login_time)
-    ) AS duration_minutes
-
+    ) AS duration_seconds
 FROM login_logs
-
 WHERE status = 'FAILED'
-
 GROUP BY username, ip_address
-
 HAVING COUNT(*) >= 5
-
-AND TIMESTAMPDIFF(
-    MINUTE,
-    MIN(login_time),
-    MAX(login_time)
-) <= 10;
+   AND MAX(login_time) <=
+       DATE_ADD(MIN(login_time), INTERVAL 10 MINUTE);
 
 
 -- ============================================================
