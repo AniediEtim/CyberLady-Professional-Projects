@@ -1,184 +1,200 @@
-# Week 3: SQL School Result Security Investigation
+# PROJECT 01: SCHOOL RESULT PORTAL SECURITY INVESTIGATION
 
 ## Project Title: Who Changed the Grades?
 
 **Role:** Junior SOC Analyst / Database Security Analyst  
-**Tools:** MySQL Server, MySQL Workbench, SQL, Git and GitHub
+**Tools:** MySQL Server, MySQL Workbench, SQL  
+**Project Type:** Simulated Security Incident Investigation
 
 ## 1. Project Overview
 
-This project simulates a security investigation involving a school result management database.
+This project demonstrates how SQL can be used to investigate suspicious activity in a school result management database.
 
-Three students' Mathematics scores were modified without an established business justification. The investigation uses SQL to examine authentication records, identify suspicious login patterns, compare original and modified grades, and develop security recommendations.
+The scenario involves three students whose Mathematics scores were unexpectedly modified. The investigation examines login records, identifies repeated failed authentication attempts, compares original and modified grades, and builds a timeline of suspicious activity.
 
-The project demonstrates how database queries can support security monitoring and incident investigation.
+All records used in this project are synthetic and created for educational purposes.
 
 ## 2. Problem Statement
 
-A school administrator reported unexpected changes to three students' Mathematics scores.
+A school reported unexpected changes to three students' Mathematics scores.
 
-The investigation examines:
+The investigation was designed to answer these questions:
 
-- Repeated failed administrator login attempts.
-- A successful login following the failed attempts.
-- Changes to students' examination scores.
-- The timeline connecting authentication events and grade modifications.
+- Were there repeated failed login attempts?
+- Did a successful login follow the failed attempts?
+- Which student records were modified?
+- What accounts were recorded as responsible for the changes?
+- What security controls could help prevent similar incidents?
 
-## 3. Tools and Technologies
+## 3. Database Architecture
 
-- MySQL Server
-- MySQL Workbench
-- Structured Query Language (SQL)
-- Git and GitHub
-
-## 4. Database Architecture
-
-The simulated database contains five tables.
+The project uses five tables.
 
 | Table | Purpose |
 |---|---|
 | students | Stores student information |
-| grades | Stores examination scores |
+| grades | Stores student examination scores |
 | login_logs | Stores authentication activity |
-| grade_baseline | Preserves original grade records |
-| grade_audit | Stores simulated grade changes |
+| grade_baseline | Preserves the original grade snapshot |
+| grade_audit | Records simulated grade modifications |
 
-## 5. Investigation Methodology
+## 4. Investigation Findings
 
-The investigation followed these steps:
+The investigation identified the following suspicious activity.
 
-1. Created the school database and its tables.
-2. Inserted synthetic student and grade records.
-3. Established a baseline of original grades.
-4. Inserted normal and suspicious login records.
-5. Simulated three grade modifications.
-6. Compared the original and modified grades.
-7. Examined repeated failed login attempts.
-8. Correlated login activity with grade modification timestamps.
+### Authentication activity
 
-## 6. Investigation Findings
+- Five failed administrator login attempts.
+- Source IP address: `45.23.11.5`.
+- A successful administrator login followed the failed attempts.
 
-The SQL investigation identified:
+### Grade modifications
 
-- Five failed administrator login attempts from IP address `45.23.11.5`.
-- A successful administrator login from the same IP address following those failures.
-- Three Mathematics score modifications shortly afterwards.
-
-| Student | Original Score | Modified Score |
+| Student | Original Maths Score | Modified Score |
 |---|---:|---:|
 | Chidi | 28 | 92 |
 | Fatima | 31 | 78 |
 | Ngozi | 24 | 85 |
 
-The sequence is suspicious and warrants further investigation. However, temporal correlation does not establish that the successful login caused the grade changes or identify the person responsible.
+The three grade modifications occurred shortly after the successful login.
 
-## 7. SQL Techniques Demonstrated
+**Security observation:** This sequence indicates suspicious activity requiring further investigation. It does not independently prove account compromise or establish that the successful login caused the grade modifications.
 
-| SQL feature | Investigation purpose |
+## 5. SQL Investigation Techniques
+
+| SQL command or function | Purpose |
 |---|---|
-| SELECT and WHERE | Retrieve relevant records |
-| GROUP BY | Group failed login attempts by account and IP |
-| COUNT() | Count authentication failures |
-| MIN() and MAX() | Identify first and last attempts |
-| HAVING | Filter groups meeting detection conditions |
-| DATE_ADD() | Apply a precise time-window boundary |
-| JOIN | Correlate records across tables |
-| EXISTS | Check whether matching authentication events exist |
-| UNION ALL | Combine different event types into a timeline |
+| SELECT | Retrieves records from database tables |
+| WHERE | Filters records based on conditions |
+| GROUP BY | Groups login attempts by username and IP address |
+| COUNT() | Counts failed login attempts |
+| MIN() | Identifies the earliest recorded attempt |
+| MAX() | Identifies the latest recorded attempt |
+| HAVING | Filters grouped results |
+| DATE_ADD() | Defines a time-window boundary |
+| JOIN | Combines related records from different tables |
+| EXISTS | Checks whether matching records exist |
+| UNION ALL | Combines different event types into an incident timeline |
 
-These techniques demonstrate how SQL can be used to investigate suspicious database activity.
+### Example: Detect repeated failed logins
 
-## 8. Security Recommendations
+```sql
+SELECT
+    username,
+    ip_address,
+    COUNT(*) AS failed_attempts,
+    MIN(login_time) AS first_attempt,
+    MAX(login_time) AS last_attempt
+FROM login_logs
+WHERE status = 'FAILED'
+GROUP BY username, ip_address
+HAVING COUNT(*) >= 5
+   AND MAX(login_time) <=
+       DATE_ADD(MIN(login_time), INTERVAL 10 MINUTE);
+```
 
-1. Enforce multi-factor authentication (MFA).
-2. Implement role-based access control (RBAC).
-3. Restrict administrator privileges.
-4. Maintain protected, independently stored audit logs.
-5. Monitor repeated failed authentication attempts.
-6. Generate alerts for unusual grade modifications.
-7. Review administrator access regularly.
-8. Require documented approval for sensitive grade changes.
+**Explanation:**
 
-## 9. Investigation Evidence
+- `SELECT` retrieves the account, IP and login statistics.
+- `WHERE` selects only failed login attempts.
+- `GROUP BY` groups attempts by account and source IP.
+- `COUNT(*)` counts the failures.
+- `HAVING` identifies groups with at least five failures within ten minutes.
+- `DATE_ADD()` checks the exact ten-minute boundary.
 
-The screenshots below document the simulated SQL investigation.
+This query identifies a suspicious authentication pattern. It does not prove that an attack was successful.
 
-### 9.1 Grade Records
+## 6. Security Recommendations
+
+1. Enable multi-factor authentication for administrator accounts.
+2. Apply role-based access control (RBAC).
+3. Restrict access to sensitive student records.
+4. Monitor repeated failed login attempts.
+5. Maintain protected database audit logs.
+6. Alert on unusual grade modifications.
+7. Review administrator permissions regularly.
+8. Require approval for sensitive grade changes.
+
+## 7. Investigation Evidence
+
+The following screenshots document the investigation results.
+
+### 7.1 Grade Records
 
 Shows the grade records used in the investigation.
 
 ![Grade Records](GRADES.JPG)
 
-### 9.2 Grade Audit
+### 7.2 Grade Audit
 
 Shows the original and modified scores.
 
 ![Grade Audit](GRADE_AUDIT.JPG)
 
-### 9.3 Suspicious Login Attempts
+### 7.3 Suspicious Login Attempts
 
 Shows repeated failed administrator login attempts.
 
 ![Suspicious Login Attempts](suspicious-login-attempts.JPG)
 
-### 9.4 Incident Timeline
+### 7.4 Incident Timeline
 
-Shows the sequence of suspicious authentication activity and subsequent grade modifications.
+Shows the sequence of authentication activity and subsequent grade modifications.
 
 ![Incident Timeline](incident-timeline.JPG)
 
-### 9.5 Change Attribution
+### 7.5 Change Attribution
 
 Shows the account recorded in the simulated grade-change records.
 
 ![Change Attribution](CHANGE_BY.JPG)
 
-**Evidence limitation:** All evidence is synthetic. The grade audit was populated through SQL comparison for demonstration; it is not an independently protected production audit mechanism. The available records do not prove account compromise, attacker identity, or causation.
+**Evidence limitation:** The data is synthetic. The grade audit was created through SQL comparison for demonstration and is not a production-grade independent audit mechanism. The available records do not establish the identity of an attacker or prove causation.
 
-## 10. Project Limitations
-
-- All student, login and grade records are synthetic.
-- No real school database was accessed.
-- The simulated audit process does not replace database-native auditing.
-- The investigation does not establish the identity of an attacker.
-- A production deployment would require stronger logging, access controls and independent evidence preservation.
-
-## 11. Skills Demonstrated
-
-- SQL database creation and management.
-- Data filtering and aggregation.
-- SQL joins and subqueries.
-- Authentication log investigation.
-- Time-window detection.
-- Grade-change auditing.
-- Security incident analysis.
-- Database security recommendations.
-- Technical documentation and evidence presentation.
-
-## 12. Project Files
-
-| File | Description |
-|---|---|
-| `solution.sql` | SQL database setup, simulated data and investigation queries |
-| `README.md` | Project documentation |
-| `GRADES.JPG` | Grade records |
-| `GRADE_AUDIT.JPG` | Grade-change evidence |
-| `suspicious-login-attempts.JPG` | Authentication evidence |
-| `incident-timeline.JPG` | Incident timeline |
-| `CHANGE_BY.JPG` | Recorded change attribution |
-
-## 13. How to Run the Project
+## 8. How to Run the Project
 
 1. Install MySQL Server and MySQL Workbench.
 2. Open `solution.sql` in MySQL Workbench.
 3. Connect to your local MySQL instance.
-4. Review the script before execution.
-5. Execute it in a dedicated learning environment.
-6. Run the investigation queries and compare the results with the screenshots.
+4. Review the SQL script before executing it.
+5. Run the script in a dedicated learning database.
+6. Execute the investigation queries and compare the results with the screenshots.
 
-**Important:** The SQL script drops and recreates project tables. Run it only in the dedicated learning database, never in a production database or a database containing valuable information.
+**Important:** The script drops and recreates project tables. Do not execute it in a production database or a database containing important information.
 
 MySQL 8.0.16 or later is recommended for enforced CHECK constraints.
+
+## 9. Project Limitations
+
+- All records are synthetic.
+- No real school database was accessed.
+- The audit process is simulated.
+- The investigation does not identify an actual attacker.
+- Production deployment would require protected logging, stronger access controls and independent evidence preservation.
+
+## 10. Skills Demonstrated
+
+- MySQL database management.
+- SQL querying and filtering.
+- Data aggregation and joins.
+- Authentication log investigation.
+- Time-window detection.
+- Database change auditing.
+- Incident timeline analysis.
+- Database security recommendations.
+- Technical documentation.
+
+## 11. Project Files
+
+| File | Description |
+|---|---|
+| `solution.sql` | Database setup, simulated records and investigation queries |
+| `README.md` | Project documentation |
+| `GRADES.JPG` | Grade records |
+| `GRADE_AUDIT.JPG` | Grade modification evidence |
+| `suspicious-login-attempts.JPG` | Authentication evidence |
+| `incident-timeline.JPG` | Incident timeline |
+| `CHANGE_BY.JPG` | Change attribution evidence |
 
 ---
 
