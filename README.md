@@ -78,8 +78,36 @@ The activity is suspicious and consistent with possible account compromise. Howe
 
 ## 8. Evidence
 
-Screenshots of SQL investigation results are stored in the `screenshots` folder.
+## 8. Investigation Evidence
 
+The following screenshots capture the results of the SQL investigation.
+
+### 8.1 Grade Records
+Shows the students' grade records used during the investigation.
+
+![Grade Records](GRADES.JPG)
+
+### 8.2 Grade Audit
+Shows the original and modified scores for the affected students.
+
+![Grade Audit](GRADE_AUDIT.JPG)
+
+### 8.3 Suspicious Login Attempts
+Shows repeated failed administrator login attempts from the same IP address.
+
+![Suspicious Login Attempts](suspicious-login-attempts.JPG)
+
+### 8.4 Incident Timeline
+Shows the sequence of suspicious login activity and subsequent grade modifications.
+
+![Incident Timeline](INCIDENT_TIMELINE.JPG)
+
+### 8.5 Change Attribution
+Shows the account recorded in the simulated grade-change records.
+
+![Change Attribution](CHANGE_BY.JPG)
+
+**Evidence limitation:** These screenshots represent synthetic investigation data. The close timing between the successful login and grade changes indicates a suspicious correlation, but does not independently establish that the login caused the changes or identify the person responsible.
 ## 9. Skills Demonstrated
 
 - SQL database creation and management.
