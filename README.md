@@ -1,55 +1,68 @@
 # Week 3: SQL School Result Security Investigation
 
-**Project Title:** Who Changed the Grades?
+## Project Title: Who Changed the Grades?
 
-**Role:** Junior SOC Analyst / Database Security Analyst
-
-**Tools:** MySQL Server and MySQL Workbench
+**Role:** Junior SOC Analyst / Database Security Analyst  
+**Tools:** MySQL Server, MySQL Workbench, SQL, Git and GitHub
 
 ## 1. Project Overview
 
-This project simulates a security incident involving a school result management database.
+This project simulates a security investigation involving a school result management database.
 
-The investigation focuses on suspicious login activities and unauthorised-looking changes to students' examination scores.
+Three students' Mathematics scores were modified without an established business justification. The investigation uses SQL to examine authentication records, identify suspicious login patterns, compare original and modified grades, and develop security recommendations.
 
-The objective is to use SQL queries to examine login records, identify unusual authentication patterns, compare original and modified grades, and recommend security controls.
+The project demonstrates how database queries can support security monitoring and incident investigation.
 
 ## 2. Problem Statement
 
-Three students' Mathematics scores were changed from their original failing scores to significantly higher scores.
+A school administrator reported unexpected changes to three students' Mathematics scores.
 
 The investigation examines:
-- Suspicious login attempts.
-- Successful login following repeated failures.
-- Changes to students' grades.
-- The relationship between login activity and grade modifications.
+
+- Repeated failed administrator login attempts.
+- A successful login following the failed attempts.
+- Changes to students' examination scores.
+- The timeline connecting authentication events and grade modifications.
 
 ## 3. Tools and Technologies
 
-- MySQL
+- MySQL Server
 - MySQL Workbench
-- SQL
+- Structured Query Language (SQL)
 - Git and GitHub
 
-## 4. Database Structure
+## 4. Database Architecture
 
-The project uses five tables:
+The simulated database contains five tables.
 
 | Table | Purpose |
 |---|---|
 | students | Stores student information |
 | grades | Stores examination scores |
-| login_logs | Records login activities |
-| grade_baseline | Preserves original grades |
-| grade_audit | Records simulated grade changes |
+| login_logs | Stores authentication activity |
+| grade_baseline | Preserves original grade records |
+| grade_audit | Stores simulated grade changes |
 
-## 5. Investigation Findings
+## 5. Investigation Methodology
 
-The simulated investigation identified:
+The investigation followed these steps:
 
-- Five failed administrator login attempts from the same IP address.
-- A successful administrator login following those failed attempts.
-- Three Mathematics scores changed shortly after the successful login.
+1. Created the school database and its tables.
+2. Inserted synthetic student and grade records.
+3. Established a baseline of original grades.
+4. Inserted normal and suspicious login records.
+5. Simulated three grade modifications.
+6. Compared the original and modified grades.
+7. Examined repeated failed login attempts.
+8. Correlated login activity with grade modification timestamps.
+
+## 6. Investigation Findings
+
+The SQL investigation identified:
+
+- Five failed administrator login attempts from IP address `45.23.11.5`.
+- A successful administrator login from the same IP address following those failures.
+- Three Mathematics score modifications shortly afterwards.
 
 | Student | Original Score | Modified Score |
 |---|---:|---:|
@@ -57,66 +70,115 @@ The simulated investigation identified:
 | Fatima | 31 | 78 |
 | Ngozi | 24 | 85 |
 
-The activity is suspicious and consistent with possible account compromise. However, the available simulated records do not independently prove who performed the changes or whether the administrator account was compromised.
+The sequence is suspicious and warrants further investigation. However, temporal correlation does not establish that the successful login caused the grade changes or identify the person responsible.
 
-## 6. Security Recommendations
+## 7. SQL Techniques Demonstrated
+
+| SQL feature | Investigation purpose |
+|---|---|
+| SELECT and WHERE | Retrieve relevant records |
+| GROUP BY | Group failed login attempts by account and IP |
+| COUNT() | Count authentication failures |
+| MIN() and MAX() | Identify first and last attempts |
+| HAVING | Filter groups meeting detection conditions |
+| DATE_ADD() | Apply a precise time-window boundary |
+| JOIN | Correlate records across tables |
+| EXISTS | Check whether matching authentication events exist |
+| UNION ALL | Combine different event types into a timeline |
+
+These techniques demonstrate how SQL can be used to investigate suspicious database activity.
+
+## 8. Security Recommendations
 
 1. Enforce multi-factor authentication (MFA).
-2. Apply role-based access control (RBAC).
-3. Restrict administrator access.
-4. Maintain protected and independently stored audit logs.
-5. Monitor repeated failed login attempts.
-6. Alert on unusual grade modifications.
-7. Review administrator privileges regularly.
+2. Implement role-based access control (RBAC).
+3. Restrict administrator privileges.
+4. Maintain protected, independently stored audit logs.
+5. Monitor repeated failed authentication attempts.
+6. Generate alerts for unusual grade modifications.
+7. Review administrator access regularly.
+8. Require documented approval for sensitive grade changes.
 
-## 7. Project Limitations
+## 9. Investigation Evidence
 
-- All records are synthetic and created for learning purposes.
-- The grade audit table is populated through SQL comparison for simulation; it is not a production database audit mechanism.
-- The investigation does not establish the real identity of an attacker.
-- No real school database was accessed.
+The screenshots below document the simulated SQL investigation.
 
-## 8. Evidence
+### 9.1 Grade Records
 
-## 8. Investigation Evidence
-
-The following screenshots capture the results of the SQL investigation.
-
-### 8.1 Grade Records
-Shows the students' grade records used during the investigation.
+Shows the grade records used in the investigation.
 
 ![Grade Records](GRADES.JPG)
 
-### 8.2 Grade Audit
-Shows the original and modified scores for the affected students.
+### 9.2 Grade Audit
+
+Shows the original and modified scores.
 
 ![Grade Audit](GRADE_AUDIT.JPG)
 
-### 8.3 Suspicious Login Attempts
-Shows repeated failed administrator login attempts from the same IP address.
+### 9.3 Suspicious Login Attempts
+
+Shows repeated failed administrator login attempts.
 
 ![Suspicious Login Attempts](suspicious-login-attempts.JPG)
 
-### 8.4 Incident Timeline
-Shows the sequence of suspicious login activity and subsequent grade modifications.
+### 9.4 Incident Timeline
 
-![Incident Timeline](incident-timeline.JPG)
+Shows the sequence of suspicious authentication activity and subsequent grade modifications.
 
-### 8.5 Change Attribution
+![Incident Timeline](INCIDENT_TIMELINE.JPG)
+
+### 9.5 Change Attribution
+
 Shows the account recorded in the simulated grade-change records.
 
 ![Change Attribution](CHANGE_BY.JPG)
 
-**Evidence limitation:** These screenshots represent synthetic investigation data. The close timing between the successful login and grade changes indicates a suspicious correlation, but does not independently establish that the login caused the changes or identify the person responsible.
-## 9. Skills Demonstrated
+**Evidence limitation:** All evidence is synthetic. The grade audit was populated through SQL comparison for demonstration; it is not an independently protected production audit mechanism. The available records do not prove account compromise, attacker identity, or causation.
+
+## 10. Project Limitations
+
+- All student, login and grade records are synthetic.
+- No real school database was accessed.
+- The simulated audit process does not replace database-native auditing.
+- The investigation does not establish the identity of an attacker.
+- A production deployment would require stronger logging, access controls and independent evidence preservation.
+
+## 11. Skills Demonstrated
 
 - SQL database creation and management.
 - Data filtering and aggregation.
 - SQL joins and subqueries.
-- Login activity investigation.
-- Audit comparison.
-- Basic security incident analysis.
-- Security recommendations.
+- Authentication log investigation.
+- Time-window detection.
+- Grade-change auditing.
+- Security incident analysis.
+- Database security recommendations.
+- Technical documentation and evidence presentation.
+
+## 12. Project Files
+
+| File | Description |
+|---|---|
+| `solution.sql` | SQL database setup, simulated data and investigation queries |
+| `README.md` | Project documentation |
+| `GRADES.JPG` | Grade records |
+| `GRADE_AUDIT.JPG` | Grade-change evidence |
+| `suspicious-login-attempts.JPG` | Authentication evidence |
+| `INCIDENT_TIMELINE.JPG` | Incident timeline |
+| `CHANGE_BY.JPG` | Recorded change attribution |
+
+## 13. How to Run the Project
+
+1. Install MySQL Server and MySQL Workbench.
+2. Open `solution.sql` in MySQL Workbench.
+3. Connect to your local MySQL instance.
+4. Review the script before execution.
+5. Execute it in a dedicated learning environment.
+6. Run the investigation queries and compare the results with the screenshots.
+
+**Important:** The SQL script drops and recreates project tables. Run it only in the dedicated learning database, never in a production database or a database containing valuable information.
+
+MySQL 8.0.16 or later is recommended for enforced CHECK constraints.
 
 ---
 
