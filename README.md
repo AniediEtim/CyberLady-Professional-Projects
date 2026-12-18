@@ -100,7 +100,7 @@ Shows repeated failed administrator login attempts from the same IP address.
 ### 8.4 Incident Timeline
 Shows the sequence of suspicious login activity and subsequent grade modifications.
 
-![Incident Timeline](INCIDENT_TIMELINE.JPG)
+![Incident Timeline](incident-timeline.JPG)
 
 ### 8.5 Change Attribution
 Shows the account recorded in the simulated grade-change records.
